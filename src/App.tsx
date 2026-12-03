@@ -64,10 +64,11 @@ export default function App() {
       const kw = queryParams.keywords || '';
       const loc = queryParams.location || '';
 
+            const isCleanUrl = path === '/lowongan-kerja-di-bkk';
       updatePageSeo(
-        `Lowongan Kerja ${kw || 'BKK'} di ${loc || 'Seluruh Indonesia'} | LokerBKK.com`,
-        `Daftar lengkap lowongan kerja resmi via BKK sekolah untuk ${kw || 'vokasi SMK/SMA'} di area ${loc || 'Indonesia'}.`,
-        `/lowongan?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}`
+        isCleanUrl ? 'Lowongan Kerja di BKK Sekolah | LokerBKK.com' : `Lowongan Kerja ${kw || 'BKK'} di ${loc || 'Seluruh Indonesia'} | LokerBKK.com`,
+        isCleanUrl ? 'Daftar lowongan kerja terbaru via BKK sekolah.' : `Daftar lengkap lowongan kerja resmi via BKK sekolah.`,
+        isCleanUrl ? '/lowongan-kerja-di-bkk' : `/lowongan?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}`
       );
 
       setIsSearching(true);
