@@ -18,10 +18,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const navLinks = [
     { label: 'Beranda', href: '/' },
     { label: 'Cari Lowongan BKK', href: '/lowongan-kerja-di-bkk' },
-    { label: 'JPG ke PDF', href: '/jpg-to-pdf' },
-    { label: 'Panduan Tes BKK', href: '/panduan-bkk' },
+    { label: 'Buat Foto Selfie', href: '/buat-foto-selfie' },
     { label: 'Direktori BKK SMK', href: '/bkk-sekolah' },
-    { label: 'Kategori Vokasi', href: '/kategori/operator-produksi' }
+    { label: 'Panduan Tes BKK', href: '/panduan-bkk' },
+    { label: 'Kategori Vokasi', href: '/kategori/operator-produksi' },
+    { label: 'JPG ke PDF', href: '/jpg-to-pdf' }
   ];
 
   return (
