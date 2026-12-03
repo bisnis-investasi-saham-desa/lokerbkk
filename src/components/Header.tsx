@@ -1,19 +1,12 @@
 import React, { useState } from 'react';
-import {
-  Briefcase,
-  Menu,
-  X
-} from 'lucide-react';
+import { Briefcase, Menu, X } from 'lucide-react';
 
 interface HeaderProps {
   currentPath: string;
   onNavigate: (href: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  currentPath,
-  onNavigate
-}) => {
+export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNav = (e: React.MouseEvent, href: string) => {
@@ -27,20 +20,16 @@ export const Header: React.FC<HeaderProps> = ({
     { label: 'Cari Lowongan BKK', href: '/lowongan?keywords=&location=' },
     { label: 'Direktori BKK SMK', href: '/bkk-sekolah' },
     { label: 'Panduan Tes BKK', href: '/panduan-bkk' },
-    { label: 'Kategori Vokasi', href: '/kategori/operator-produksi' }
+    { label: 'Kategori Vokasi', href: '/kategori/operator-produksi' },
+    { label: 'JPG ke PDF', href: '/jpg-to-pdf' }
   ];
 
   return (
     <header className="sticky top-0 z-40 w-full bg-sky-50/90 backdrop-blur-md border-b border-sky-200/80 shadow-2xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Brand Logo */}
           <div className="flex items-center gap-3">
-            <a
-              href="/"
-              onClick={(e) => handleNav(e, '/')}
-              className="flex items-center gap-2 group cursor-pointer"
-            >
+            <a href="/" onClick={(e) => handleNav(e, '/')} className="flex items-center gap-2 group cursor-pointer">
               <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold shadow-sm group-hover:bg-blue-700 transition-colors">
                 <Briefcase className="w-5 h-5" />
               </div>
@@ -55,23 +44,16 @@ export const Header: React.FC<HeaderProps> = ({
             </a>
           </div>
 
-          {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-1" aria-label="Navigasi Utama">
             {navLinks.map((link) => {
-              const isActive =
-                link.href === '/'
-                  ? currentPath === '/'
-                  : currentPath.startsWith(link.href.split('?')[0]);
-
+              const isActive = link.href === '/' ? currentPath === '/' : currentPath.startsWith(link.href.split('?')[0]);
               return (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNav(e, link.href)}
                   className={`px-3 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'text-blue-600 hover:text-blue-800 hover:bg-sky-100/70'
+                    isActive ? 'bg-blue-600 text-white shadow-2xs' : 'text-blue-600 hover:text-blue-800 hover:bg-sky-100/70'
                   }`}
                 >
                   {link.label}
@@ -80,7 +62,6 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Mobile Menu Button */}
           <div className="flex lg:hidden items-center gap-2">
             <button
               type="button"
@@ -94,7 +75,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-sky-50 border-b border-sky-200 px-4 pt-2 pb-6 space-y-2">
           {navLinks.map((link) => (
