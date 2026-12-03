@@ -76,7 +76,7 @@ export default function App() {
         .then((data) => setLowonganResults(data.lowongan))
         .finally(() => setIsSearching(false));
     }
-  }, [isSearchPage, queryParams.keywords, queryParams.location]);
+  }, [isSearchPage, path, queryParams.keywords, queryParams.location]);
 
   useEffect(() => {
     if (isJobDetail && jobIdFromPath) {
