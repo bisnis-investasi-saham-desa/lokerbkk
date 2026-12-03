@@ -149,7 +149,7 @@ export const JpgToPdf: React.FC = () => {
 
         <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-neutral-700 flex gap-2">
           <ImageIcon className="w-5 h-5 text-blue-600 shrink-0" />
-          <p>Tips: urutkan gambar sesuai urutan halaman yang diinginkan. Setiap gambar menjadi 1 halaman PDF.</p>
+          <p>Tips: Upload gambar atau foto berkas dengan posisi lurus dan simetris, usahakan foto terang dan berkas terbaca dengan jelas.</p>
         </div>
       </div>
     </div>
