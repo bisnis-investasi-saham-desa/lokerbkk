@@ -46,7 +46,7 @@ export const BuatFotoLamaran: React.FC = () => {
       const actx = ac.getContext('2d')!;
       actx.drawImage(img, 0, 0);
       const id = actx.getImageData(0, 0, ac.width, ac.height);
-      for (let i = 3; i < id.data.length; i += 4) id.data[i] = id.data[i] > 250 ? 255 : 0;
+      for (let i = 3; i < id.data.length; i += 4) id.data[i] = id.data[i] > 160 ? 255 : 0;
       actx.putImageData(id, 0, 0);
       const clean = await loadImg(ac.toDataURL('image/png'));
       const c = document.createElement('canvas');
