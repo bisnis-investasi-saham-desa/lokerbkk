@@ -5,7 +5,7 @@ export default {
     const isBot = /googlebot|bingbot|slurp|duckduckbot/i.test(ua);
     const API = "https://kemenaker.lokerbkk.com";
 
-    if (isBot && url.pathname === "/lowongan") {
+    if (isBot && (url.pathname === "/lowongan" || url.pathname === "/lowongan-kerja-di-bkk")) {
       const jenis = (url.searchParams.get("keywords") || "").toLowerCase();
       const kota = (url.searchParams.get("location") || "").toLowerCase();
       try {
