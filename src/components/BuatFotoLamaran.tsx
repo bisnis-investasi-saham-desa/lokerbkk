@@ -29,11 +29,19 @@ export const BuatFotoLamaran: React.FC = () => {
     setErr(''); setResult(''); setFile(f); setPreview(URL.createObjectURL(f));
   };
 
-  const process = async () => {
+    const process = async () => {
     if (!file) { setErr('Upload foto dulu.'); return; }
     setBusy(true); setErr('');
     try {
-      const blob = await removeBackground(file);
+      const src = await loadImg(URL.createObjectURL(file));
+      const maxDim = 1000;
+      const scaleIn = Math.min(1, maxDim / Math.max(src.width, src.height));
+      const rc = document.createElement('canvas');
+      rc.width = src.width * scaleIn; rc.height = src.height * scaleIn;
+      rc.getContext('2d')!.drawImage(src, 0, 0, rc.width, rc.height);
+      const resized: Blob = await new Promise(r => rc.toBlob(b => r(b!), 'image/png'));
+
+      const blob = await removeBackground(resized, { model: 'isnet_fp16', output: { format: 'image/png', quality: 1 } });
       const img = await loadImg(URL.createObjectURL(blob));
       const c = document.createElement('canvas');
       c.width = size.w; c.height = size.h;
@@ -41,7 +49,9 @@ export const BuatFotoLamaran: React.FC = () => {
       ctx.fillStyle = color; ctx.fillRect(0, 0, c.width, c.height);
       const s = Math.min((c.width * 0.95) / img.width, (c.height * 0.95) / img.height);
       const w = img.width * s, h = img.height * s;
+      ctx.filter = 'blur(0.4px)';
       ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      ctx.filter = 'none';
       setResult(c.toDataURL('image/jpeg', 0.95));
     } catch {
       setErr('Gagal memproses. Coba foto dengan background rata & terang.');
