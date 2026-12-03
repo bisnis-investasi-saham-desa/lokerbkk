@@ -13,6 +13,7 @@ import { CategoriesView } from './components/CategoriesView';
 import { AboutView } from './components/AboutView';
 import { SitemapView } from './components/SitemapView';
 import { PrivacyView, TermsView, ContactView } from './components/LegalViews';
+import { JpgToPdf } from './components/JpgToPdf';
 
 export default function App() {
   const { path, queryParams, navigate } = useRouter();
@@ -34,6 +35,7 @@ export default function App() {
   const isTerms = path === '/syarat-ketentuan';
   const isContact = path === '/kontak';
   const isSitemap = path === '/sitemap';
+  const isJpgToPdf = path === '/jpg-to-pdf';
 
   const bkkSlug = isBkkDirectory && path !== '/bkk-sekolah' ? path.replace('/bkk-sekolah/', '') : undefined;
   const guideSlug = isGuides && path !== '/panduan-bkk' ? path.replace('/panduan-bkk/', '') : undefined;
@@ -59,19 +61,17 @@ export default function App() {
 
   useEffect(() => {
     if (isSearchPage) {
-      const rawKw = queryParams.keywords || '';
-      const rawLoc = queryParams.location || '';
-      const kw = rawKw ? rawKw.charAt(0).toUpperCase() + rawKw.slice(1) : '';
-      const loc = rawLoc ? rawLoc.charAt(0).toUpperCase() + rawLoc.slice(1) : '';
+      const kw = queryParams.keywords || '';
+      const loc = queryParams.location || '';
 
       updatePageSeo(
         `Lowongan Kerja ${kw || 'BKK'} di ${loc || 'Seluruh Indonesia'} | LokerBKK.com`,
         `Daftar lengkap lowongan kerja resmi via BKK sekolah untuk ${kw || 'vokasi SMK/SMA'} di area ${loc || 'Indonesia'}.`,
-        `/lowongan?keywords=${encodeURIComponent(rawKw)}&location=${encodeURIComponent(rawLoc)}`
+        `/lowongan?keywords=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}`
       );
 
       setIsSearching(true);
-      getLowongan(rawLoc, rawKw)
+      getLowongan(loc, kw)
         .then((data) => setLowonganResults(data.lowongan))
         .finally(() => setIsSearching(false));
     }
@@ -134,8 +134,14 @@ export default function App() {
         'Daftar indeks seluruh URL dan halaman lowongan kerja via BKK sekolah.',
         '/sitemap'
       );
+    } else if (isJpgToPdf) {
+      updatePageSeo(
+        'JPG ke PDF Gratis | LokerBKK.com',
+        'Gabungkan foto/scan dokumen JPG atau PNG menjadi satu file PDF gratis, diproses di perangkat Anda.',
+        '/jpg-to-pdf'
+      );
     }
-  }, [isHomepage, isBkkDirectory, bkkSlug, isGuides, guideSlug, isCategories, categorySlug, isAbout, isPrivacy, isTerms, isContact, isSitemap]);
+  }, [isHomepage, isBkkDirectory, bkkSlug, isGuides, guideSlug, isCategories, categorySlug, isAbout, isPrivacy, isTerms, isContact, isSitemap, isJpgToPdf]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-neutral-900 font-sans selection:bg-blue-100 selection:text-blue-900">
@@ -185,6 +191,7 @@ export default function App() {
         {isTerms && <TermsView onNavigate={navigate} />}
         {isContact && <ContactView onNavigate={navigate} />}
         {isSitemap && <SitemapView onNavigate={navigate} />}
+        {isJpgToPdf && <JpgToPdf />}
       </main>
 
       <Footer onNavigate={navigate} />
