@@ -18,7 +18,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
   const navLinks = [
     { label: 'Beranda', href: '/' },
     { label: 'Cari Lowongan BKK', href: '/lowongan-kerja-di-bkk' },
-    { label: 'Buat Foto Selfie', href: '/buat-foto-selfie' },
     { label: 'JPG ke PDF', href: '/jpg-to-pdf' },
     { label: 'Direktori BKK SMK', href: '/bkk-sekolah' },
     { label: 'Panduan Tes BKK', href: '/panduan-bkk' },
