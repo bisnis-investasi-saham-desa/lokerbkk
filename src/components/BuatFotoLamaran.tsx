@@ -29,27 +29,35 @@ export const BuatFotoLamaran: React.FC = () => {
     setErr(''); setResult(''); setFile(f); setPreview(URL.createObjectURL(f));
   };
 
-          const process = async () => {
+  const process = async () => {
     if (!file) { setErr('Upload foto dulu.'); return; }
     setBusy(true); setErr('');
     try {
-      const b64 = await new Promise<string>((res) => {
-        const r = new FileReader();
-        r.onload = () => res((r.result as string).split(',')[1]);
-        r.readAsDataURL(file);
-      });
-      const bgName = color === '#D32F2F' ? 'red' : color === '#1565C0' ? 'blue' : 'white';
-      const prompt = `professional headshot photo of a person, formal business attire, solid ${bgName} background, studio lighting, sharp focus, high quality, realistic`;
-      const res = await fetch('https://kemenaker.lokerbkk.com/api/foto', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: b64, prompt, strength: 0.5 })
-      });
-      const data = await res.json();
-      if (data.image) setResult(`data:image/png;base64,${data.image}`);
-      else setErr(data.error || 'Gagal memproses.');
+      const src = await loadImg(URL.createObjectURL(file));
+      const sc = Math.min(1, 1200 / Math.max(src.width, src.height));
+      const rc = document.createElement('canvas');
+      rc.width = src.width * sc; rc.height = src.height * sc;
+      rc.getContext('2d')!.drawImage(src, 0, 0, rc.width, rc.height);
+      const resized: Blob = await new Promise(r => rc.toBlob(b => r(b!), 'image/png'));
+      const blob = await removeBackground(resized, { model: 'isnet_fp16', output: { format: 'image/png', quality: 1 } });
+      const img = await loadImg(URL.createObjectURL(blob));
+      const ac = document.createElement('canvas');
+      ac.width = img.width; ac.height = img.height;
+      const actx = ac.getContext('2d')!;
+      actx.drawImage(img, 0, 0);
+      const id = actx.getImageData(0, 0, ac.width, ac.height);
+      for (let i = 3; i < id.data.length; i += 4) id.data[i] = id.data[i] > 140 ? 255 : 0;
+      actx.putImageData(id, 0, 0);
+      const clean = await loadImg(ac.toDataURL('image/png'));
+      const c = document.createElement('canvas');
+      c.width = size.w * 2; c.height = size.h * 2;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = color; ctx.fillRect(0, 0, c.width, c.height);
+      const s = Math.min((c.width * 0.95) / clean.width, (c.height * 0.95) / clean.height);
+      ctx.drawImage(clean, (c.width - clean.width * s) / 2, (c.height - clean.height * s) / 2, clean.width * s, clean.height * s);
+      setResult(c.toDataURL('image/jpeg', 0.95));
     } catch {
-      setErr('Gagal memproses.');
+      setErr('Gagal memproses. Coba foto dengan background rata & terang.');
     } finally { setBusy(false); }
   };
 
