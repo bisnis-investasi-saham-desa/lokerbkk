@@ -19,6 +19,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate }) => {
     { label: 'Beranda', href: '/' },
     { label: 'Cari Lowongan BKK', href: '/lowongan-kerja-di-bkk' },
     { label: 'JPG ke PDF', href: '/jpg-to-pdf' },
+    { label: 'Kompres PDF/JPG', href: '/kompres-pdf-jpg-online' },
     { label: 'Surat Lamaran Kerja', href: '/bikin-surat-lamaran-kerja' },
     { label: 'CV atau DRH', href: '/bikin-cv-drh-online' },
     { label: 'Direktori BKK SMK', href: '/bkk-sekolah' },
