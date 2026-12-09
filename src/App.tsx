@@ -14,6 +14,7 @@ import { AboutView } from './components/AboutView';
 import { SitemapView } from './components/SitemapView';
 import { PrivacyView, TermsView, ContactView } from './components/LegalViews';
 import { JpgToPdf } from './components/JpgToPdf';
+import { SuratLamaran } from './components/SuratLamaran';
 
 export default function App() {
   const { path, queryParams, navigate } = useRouter();
@@ -36,6 +37,7 @@ export default function App() {
   const isContact = path === '/kontak';
   const isSitemap = path === '/sitemap';
   const isJpgToPdf = path === '/jpg-to-pdf';
+  const isSuratLamaran = path === '/bikin-surat-lamaran-kerja';
 
   const bkkSlug = isBkkDirectory && path !== '/bkk-sekolah' ? path.replace('/bkk-sekolah/', '') : undefined;
   const guideSlug = isGuides && path !== '/panduan-bkk' ? path.replace('/panduan-bkk/', '') : undefined;
@@ -141,8 +143,14 @@ export default function App() {
         'Gabungkan foto/scan dokumen JPG atau PNG menjadi satu file PDF gratis, diproses di perangkat Anda.',
         '/jpg-to-pdf'
       );
+    } else if (isSuratLamaran) {
+      updatePageSeo(
+        'Buat Surat Lamaran Kerja Gratis | LokerBKK.com',
+        'Generator surat lamaran kerja otomatis untuk fresh graduate dan berpengalaman. Download PDF & Word gratis.',
+        '/bikin-surat-lamaran-kerja'
+      );
     }
-  }, [isHomepage, isBkkDirectory, bkkSlug, isGuides, guideSlug, isCategories, categorySlug, isAbout, isPrivacy, isTerms, isContact, isSitemap, isJpgToPdf]);
+  }, [isHomepage, isBkkDirectory, bkkSlug, isGuides, guideSlug, isCategories, categorySlug, isAbout, isPrivacy, isTerms, isContact, isSitemap, isJpgToPdf, isSuratLamaran]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-neutral-900 font-sans selection:bg-blue-100 selection:text-blue-900">
@@ -193,6 +201,7 @@ export default function App() {
         {isContact && <ContactView onNavigate={navigate} />}
         {isSitemap && <SitemapView onNavigate={navigate} />}
         {isJpgToPdf && <JpgToPdf />}
+        {isSuratLamaran && <SuratLamaran />}
       </main>
 
       <Footer onNavigate={navigate} />
