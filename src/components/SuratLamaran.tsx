@@ -162,7 +162,7 @@ export const SuratLamaran: React.FC = () => {
       </div>
 
       <div>
-        <p className="text-sm font-semibold mb-1">Tanda Tangan (gambar di kotak)</p>
+        <p className="text-sm font-semibold mb-1">Tanda Tangan (gambar di kotak bagian kiri)</p>
         <canvas ref={sigRef} width={800} height={300} onMouseDown={startDraw} onMouseMove={moveDraw} onMouseUp={endDraw} onMouseLeave={endDraw} onTouchStart={startDraw} onTouchMove={moveDraw} onTouchEnd={endDraw} className="border-2 border-dashed border-neutral-300 rounded-xl w-full touch-none bg-white" />
         <button onClick={clearSig} className="text-sm text-red-600 mt-1">Hapus tanda tangan</button>
       </div>
