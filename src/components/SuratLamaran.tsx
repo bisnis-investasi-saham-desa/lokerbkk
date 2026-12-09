@@ -17,7 +17,6 @@ export const SuratLamaran: React.FC = () => {
   const drawing = useRef(false);
 
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
-
   const tglSurat = () => f.tanggal || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const buildSurat = () => {
@@ -33,12 +32,14 @@ export const SuratLamaran: React.FC = () => {
     const penutup = "Demikian surat lamaran ini saya buat dengan sebenar-benarnya. Besar harapan saya untuk dapat bergabung. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.\n\nHormat saya,\n\n" + f.nama;
     return kepala + dataDiri + isi + penutup;
   };
+
   const startDraw = (e: any) => {
     drawing.current = true;
     const c = sigRef.current!; const ctx = c.getContext('2d')!;
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
     const r = c.getBoundingClientRect();
-    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    const x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * (c.width / r.width);
+    const y = ((e.touches ? e.touches[0].clientY : e.clientY) - r.top) * (c.height / r.height);
     ctx.beginPath(); ctx.moveTo(x, y);
   };
   const moveDraw = (e: any) => {
@@ -46,17 +47,37 @@ export const SuratLamaran: React.FC = () => {
     e.preventDefault();
     const c = sigRef.current!; const ctx = c.getContext('2d')!;
     const r = c.getBoundingClientRect();
-    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    const x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * (c.width / r.width);
+    const y = ((e.touches ? e.touches[0].clientY : e.clientY) - r.top) * (c.height / r.height);
     ctx.lineTo(x, y); ctx.stroke();
   };
   const endDraw = () => { drawing.current = false; };
-  const clearSig = () => {
-    const c = sigRef.current!; c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+  const clearSig = () => { const c = sigRef.current!; c.getContext('2d')!.clearRect(0, 0, c.width, c.height); };
+
+  const getSigData = () => {
+    const c = sigRef.current; if (!c) return null;
+    const ctx = c.getContext('2d')!;
+    const { width, height } = c;
+    const d = ctx.getImageData(0, 0, width, height).data;
+    let minX = width, minY = height, maxX = 0, maxY = 0, found = false;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (d[(y * width + x) * 4 + 3] > 10) {
+        found = true;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+    if (!found) return null;
+    const w = maxX - minX + 1, h = maxY - minY + 1;
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    out.getContext('2d')!.drawImage(c, minX, minY, w, h, 0, 0, w, h);
+    return { data: out.toDataURL('image/png'), w, h };
   };
+
   const generate = () => setHasil(buildSurat());
 
-    const downloadPDF = () => {
+  const downloadPDF = () => {
     const text = hasil || buildSurat();
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margin = 20; const maxW = 170; let y = 20;
@@ -66,14 +87,12 @@ export const SuratLamaran: React.FC = () => {
       if (y > 270) { pdf.addPage(); y = 20; }
       pdf.text(ln, margin, y); y += 6;
       if (ln.trim() === 'Hormat saya,') {
-        const sig = sigRef.current;
+        const sig = getSigData();
         if (sig) {
-          const data = sig.toDataURL('image/png');
-          if (data.length > 100) {
-            y += 2;
-            pdf.addImage(data, 'PNG', margin, y, 50, 20);
-            y += 24;
-          }
+          const sigW = 45; const sigH = sigW * (sig.h / sig.w);
+          y += 2;
+          pdf.addImage(sig.data, 'PNG', margin, y, sigW, sigH);
+          y += sigH + 4;
         }
       }
     });
@@ -82,15 +101,13 @@ export const SuratLamaran: React.FC = () => {
 
   const downloadWord = () => {
     const text = hasil || buildSurat();
-    const sig = sigRef.current ? sigRef.current.toDataURL('image/png') : '';
-    const sigHtml = sig && sig.length > 100 ? '<br><img src="' + sig + '" width="150" /><br>' : '';
+    const sig = getSigData();
+    const sigHtml = sig ? '<br><img src="' + sig.data + '" width="150" /><br>' : '';
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const idx = text.indexOf('Hormat saya,');
     let body: string;
     if (idx >= 0) {
-      const before = esc(text.slice(0, idx + 'Hormat saya,'.length));
-      const after = esc(text.slice(idx + 'Hormat saya,'.length));
-      body = before + sigHtml + after;
+      body = esc(text.slice(0, idx + 'Hormat saya,'.length)) + sigHtml + esc(text.slice(idx + 'Hormat saya,'.length));
     } else {
       body = esc(text) + sigHtml;
     }
@@ -146,7 +163,7 @@ export const SuratLamaran: React.FC = () => {
 
       <div>
         <p className="text-sm font-semibold mb-1">Tanda Tangan (gambar di kotak)</p>
-        <canvas ref={sigRef} width={400} height={150} onMouseDown={startDraw} onMouseMove={moveDraw} onMouseUp={endDraw} onMouseLeave={endDraw} onTouchStart={startDraw} onTouchMove={moveDraw} onTouchEnd={endDraw} className="border-2 border-dashed border-neutral-300 rounded-xl w-full touch-none bg-white" />
+        <canvas ref={sigRef} width={800} height={300} onMouseDown={startDraw} onMouseMove={moveDraw} onMouseUp={endDraw} onMouseLeave={endDraw} onTouchStart={startDraw} onTouchMove={moveDraw} onTouchEnd={endDraw} className="border-2 border-dashed border-neutral-300 rounded-xl w-full touch-none bg-white" />
         <button onClick={clearSig} className="text-sm text-red-600 mt-1">Hapus tanda tangan</button>
       </div>
 
@@ -164,4 +181,3 @@ export const SuratLamaran: React.FC = () => {
     </div>
   );
 };
-          
