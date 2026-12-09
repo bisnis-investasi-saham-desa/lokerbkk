@@ -56,7 +56,7 @@ export const SuratLamaran: React.FC = () => {
   };
   const generate = () => setHasil(buildSurat());
 
-  const downloadPDF = () => {
+    const downloadPDF = () => {
     const text = hasil || buildSurat();
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margin = 20; const maxW = 170; let y = 20;
@@ -65,27 +65,41 @@ export const SuratLamaran: React.FC = () => {
     lines.forEach((ln: string) => {
       if (y > 270) { pdf.addPage(); y = 20; }
       pdf.text(ln, margin, y); y += 6;
-    });
-    const sig = sigRef.current;
-    if (sig) {
-      const data = sig.toDataURL('image/png');
-      if (data.length > 100) {
-        if (y > 240) { pdf.addPage(); y = 20; }
-        pdf.addImage(data, 'PNG', margin, y, 50, 20);
+      if (ln.trim() === 'Hormat saya,') {
+        const sig = sigRef.current;
+        if (sig) {
+          const data = sig.toDataURL('image/png');
+          if (data.length > 100) {
+            y += 2;
+            pdf.addImage(data, 'PNG', margin, y, 50, 20);
+            y += 24;
+          }
+        }
       }
-    }
+    });
     pdf.save('surat-lamaran.pdf');
   };
 
   const downloadWord = () => {
     const text = hasil || buildSurat();
     const sig = sigRef.current ? sigRef.current.toDataURL('image/png') : '';
-    const sigHtml = sig && sig.length > 100 ? '<br><img src="' + sig + '" width="150" />' : '';
-    const html = '<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">' + text.replace(/</g, '&lt;') + sigHtml + '</body></html>';
+    const sigHtml = sig && sig.length > 100 ? '<br><img src="' + sig + '" width="150" /><br>' : '';
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const idx = text.indexOf('Hormat saya,');
+    let body: string;
+    if (idx >= 0) {
+      const before = esc(text.slice(0, idx + 'Hormat saya,'.length));
+      const after = esc(text.slice(idx + 'Hormat saya,'.length));
+      body = before + sigHtml + after;
+    } else {
+      body = esc(text) + sigHtml;
+    }
+    const html = '<html><head><meta charset="utf-8"></head><body style="font-family:Arial;font-size:12pt;white-space:pre-wrap">' + body + '</body></html>';
     const blob = new Blob([html], { type: 'application/msword' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'surat-lamaran.doc'; a.click();
   };
+
   const input = (k: string, label: string, ph = '') => (
     <div>
       <label className="block text-xs font-semibold text-neutral-600 mb-1">{label}</label>
