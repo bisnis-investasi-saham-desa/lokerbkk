@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Lowongan } from '../services/lowonganApi';
 import { updatePageSeo } from '../hooks/useRouter';
 import {
@@ -31,6 +31,8 @@ export const JobDetail: React.FC<JobDetailProps> = ({
   onBack,
   onNavigate
 }) => {
+  const [profilPt, setProfilPt] = useState('');
+
   useEffect(() => {
     const jobPostingSchema = {
       '@context': 'https://schema.org/',
@@ -66,6 +68,15 @@ export const JobDetail: React.FC<JobDetailProps> = ({
       jobPostingSchema
     );
   }, [job]);
+
+  useEffect(() => {
+    if (!job.perusahaan) return;
+    setProfilPt('');
+    fetch(`https://kemenaker.lokerbkk.com/api/profil-pt?nama=${encodeURIComponent(job.perusahaan)}`)
+      .then((r) => r.json())
+      .then((d) => { if (d.profil) setProfilPt(d.profil); })
+      .catch(() => {});
+  }, [job.perusahaan]);
 
   const handleShare = () => {
     if (navigator.share) {
@@ -209,6 +220,18 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                 Kandidat yang lolos seleksi bursa kerja khusus ini akan ditempatkan di lini produksi atau divisi pendukung dengan sistem kerja shift bergilir (pagi, sore, malam), didukung dengan pelatihan Standar Operasional Prosedur (SOP) dan Keselamatan & Kesehatan Kerja (K3) berstandar internasional.
               </p>
             </section>
+
+            {/* Profil Perusahaan */}
+            {profilPt && (
+              <section className="space-y-3">
+                <h2 className="text-xl font-extrabold text-neutral-900 border-l-4 border-blue-600 pl-3">
+                  Profil {job.perusahaan}
+                </h2>
+                <p className="text-base text-neutral-900 leading-relaxed whitespace-pre-line">
+                  {profilPt}
+                </p>
+              </section>
+            )}
 
             {/* Tahapan Seleksi */}
             <section className="space-y-3">
